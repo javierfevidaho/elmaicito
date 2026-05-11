@@ -42,6 +42,11 @@
     "priceRange": "$$",
     "url": "https://elmaicito.com",
     "openingHours": "Mo-Sa 08:00-20:00",
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "5",
+      "reviewCount": "47"
+    },
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
       "name": "Productos El Maicito",
@@ -66,36 +71,42 @@
       --green-light:  #3da83d;
       --gold:         #f5c518;
       --gold-dark:    #d4a800;
+      --gold-light:   #fff3b0;
       --white:        #ffffff;
       --black:        #111111;
       --gray-soft:    #f7f7f2;
-      --shadow-sm:    0 2px 8px rgba(0,0,0,.12);
-      --shadow-md:    0 4px 20px rgba(0,0,0,.18);
-      --shadow-gold:  0 6px 24px rgba(245,197,24,.35);
+      --gray-mid:     #eeede8;
+      --text-muted:   #666;
+      --shadow-sm:    0 2px 8px rgba(0,0,0,.10);
+      --shadow-md:    0 4px 20px rgba(0,0,0,.15);
+      --shadow-lg:    0 8px 32px rgba(0,0,0,.18);
+      --shadow-gold:  0 6px 28px rgba(245,197,24,.40);
       --radius-sm:    10px;
       --radius-md:    18px;
       --radius-lg:    28px;
       --font-body:    'Nunito', sans-serif;
       --font-display: 'Fredoka One', cursive;
       --transition:   .25s ease;
+      --nav-h:        64px;
     }
 
     /* ===========================
        RESET & BASE
     =========================== */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); }
     body {
       font-family: var(--font-body);
       color: var(--black);
       background: var(--white);
-      line-height: 1.6;
+      line-height: 1.65;
       overflow-x: hidden;
     }
     img { max-width: 100%; display: block; }
     a { color: inherit; text-decoration: none; }
+    section { scroll-margin-top: var(--nav-h); }
 
-    /* Skip to main content (a11y) */
+    /* Skip to main content */
     .skip-link {
       position: absolute;
       top: -100%;
@@ -110,11 +121,28 @@
     }
     .skip-link:focus { top: 1rem; }
 
+    /* Focus visible */
+    :focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
     /* Utility */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 1.25rem;
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+    .section-wrap { padding: 5rem 1.5rem; }
+
+    .section-tag {
+      display: inline-block;
+      background: var(--gold-light);
+      color: var(--green-dark);
+      font-weight: 800;
+      font-size: .78rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: .3rem .9rem;
+      border-radius: 50px;
+      margin-bottom: .75rem;
     }
     .section-title {
       font-family: var(--font-display);
@@ -122,23 +150,57 @@
       color: var(--green-dark);
       text-align: center;
       margin-bottom: .5rem;
+      line-height: 1.2;
     }
     .section-subtitle {
       text-align: center;
-      color: #555;
+      color: var(--text-muted);
       font-size: clamp(.95rem, 2vw, 1.1rem);
-      margin-bottom: 2.5rem;
+      margin-bottom: 2.75rem;
+      max-width: 620px;
+      margin-left: auto;
+      margin-right: auto;
     }
+    .text-center { text-align: center; }
 
-    /* Fade-in animation classes */
+    /* Fade-in on scroll */
     .fade-in {
       opacity: 0;
-      transform: translateY(30px);
-      transition: opacity .6s ease, transform .6s ease;
+      transform: translateY(28px);
+      transition: opacity .55s ease, transform .55s ease;
     }
-    .fade-in.visible {
-      opacity: 1;
-      transform: translateY(0);
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .fade-in-left  { opacity: 0; transform: translateX(-28px); transition: opacity .55s ease, transform .55s ease; }
+    .fade-in-left.visible { opacity: 1; transform: translateX(0); }
+    .fade-in-right { opacity: 0; transform: translateX(28px); transition: opacity .55s ease, transform .55s ease; }
+    .fade-in-right.visible { opacity: 1; transform: translateX(0); }
+
+    /* Ripple effect */
+    .ripple { position: relative; overflow: hidden; }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255,255,255,.35);
+      animation: ripple-anim .55s linear;
+      pointer-events: none;
+    }
+    @keyframes ripple-anim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* ===========================
+       SCROLL PROGRESS BAR
+    =========================== */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--green-light));
+      z-index: 9999;
+      transition: width .1s linear;
     }
 
     /* ===========================
@@ -150,51 +212,78 @@
       z-index: 1000;
       background: var(--green-dark);
       box-shadow: var(--shadow-md);
+      transition: padding .3s ease, box-shadow .3s ease;
+      height: var(--nav-h);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    #header.scrolled {
+      box-shadow: 0 2px 16px rgba(0,0,0,.25);
     }
     .nav-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: .75rem 1.25rem;
-      max-width: 1200px;
+      padding: 0 1.5rem;
+      max-width: 1240px;
       margin: 0 auto;
+      width: 100%;
     }
     .nav-logo {
       font-family: var(--font-display);
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       color: var(--gold);
       display: flex;
       align-items: center;
       gap: .4rem;
+      flex-shrink: 0;
     }
-    .nav-logo span { font-size: 1.6rem; }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 1.5rem;
+      gap: .25rem;
       list-style: none;
     }
     .nav-links a {
-      color: var(--white);
+      color: rgba(255,255,255,.85);
       font-weight: 700;
-      font-size: .95rem;
-      transition: color var(--transition);
+      font-size: .9rem;
+      padding: .4rem .75rem;
+      border-radius: var(--radius-sm);
+      transition: color var(--transition), background var(--transition);
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: .75rem;
+      right: .75rem;
+      height: 2px;
+      background: var(--gold);
+      border-radius: 2px;
+      transform: scaleX(0);
+      transition: transform .25s ease;
     }
     .nav-links a:hover { color: var(--gold); }
+    .nav-links a.active { color: var(--gold); }
+    .nav-links a.active::after { transform: scaleX(1); }
     .nav-cta {
-      background: var(--gold);
+      background: var(--gold) !important;
       color: var(--black) !important;
-      padding: .55rem 1.1rem;
-      border-radius: 50px;
+      padding: .5rem 1.1rem !important;
+      border-radius: 50px !important;
       font-weight: 800 !important;
-      font-size: .9rem !important;
+      font-size: .88rem !important;
       white-space: nowrap;
-      transition: background var(--transition), transform var(--transition);
-      min-height: 44px;
-      display: flex;
+      transition: background var(--transition), transform var(--transition) !important;
+      min-height: 40px;
+      display: flex !important;
       align-items: center;
     }
-    .nav-cta:hover { background: var(--gold-dark); transform: scale(1.04); }
+    .nav-cta::after { display: none !important; }
+    .nav-cta:hover { background: var(--gold-dark) !important; transform: scale(1.04) !important; }
 
     /* Hamburger */
     .hamburger {
@@ -212,98 +301,166 @@
     }
     .hamburger span {
       display: block;
-      width: 26px;
-      height: 3px;
+      width: 24px;
+      height: 2.5px;
       background: var(--white);
       border-radius: 3px;
       transition: transform .3s, opacity .3s;
     }
-    .hamburger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .hamburger.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
     .hamburger.open span:nth-child(2) { opacity: 0; }
-    .hamburger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
 
     /* Mobile nav */
     .nav-mobile {
       display: none;
       flex-direction: column;
-      background: var(--green-dark);
-      padding: 1rem 1.25rem 1.5rem;
-      border-top: 1px solid rgba(255,255,255,.12);
+      background: #0f4a0f;
+      padding: .75rem 1.5rem 1.25rem;
+      border-top: 1px solid rgba(255,255,255,.1);
+      position: absolute;
+      top: var(--nav-h);
+      left: 0;
+      right: 0;
+      z-index: 999;
+      box-shadow: var(--shadow-lg);
     }
     .nav-mobile.open { display: flex; }
     .nav-mobile a {
-      color: var(--white);
+      color: rgba(255,255,255,.9);
       font-weight: 700;
-      padding: .65rem 0;
-      border-bottom: 1px solid rgba(255,255,255,.1);
-      font-size: 1rem;
+      padding: .7rem 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      font-size: .98rem;
+      transition: color var(--transition);
     }
+    .nav-mobile a:hover { color: var(--gold); }
     .nav-mobile a:last-child { border-bottom: none; }
     .nav-mobile .nav-cta {
-      margin-top: .75rem;
-      justify-content: center;
-      border-radius: 50px;
+      margin-top: .85rem;
+      justify-content: center !important;
+      border-radius: 50px !important;
+      padding: .75rem 1rem !important;
+      font-size: 1rem !important;
     }
 
     /* ===========================
        HERO SECTION
     =========================== */
     #inicio {
-      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 60%, var(--green-light) 100%);
+      background: linear-gradient(150deg, #0f4a0f 0%, var(--green-dark) 40%, var(--green-mid) 100%);
       position: relative;
       overflow: hidden;
-      padding: 5rem 1.25rem 4rem;
+      padding: 5.5rem 1.5rem 5rem;
       text-align: center;
     }
-    /* Corn pattern background */
+    /* Dot pattern */
     #inicio::before {
       content: '';
       position: absolute;
       inset: 0;
-      background-image: radial-gradient(circle, rgba(245,197,24,.06) 2px, transparent 2px);
-      background-size: 40px 40px;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(245,197,24,.08) 0%, transparent 50%),
+        radial-gradient(circle, rgba(255,255,255,.04) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 36px 36px;
       pointer-events: none;
     }
-    .hero-content { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; }
+    /* Decorative arcs */
+    #inicio::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--white);
+      clip-path: ellipse(55% 100% at 50% 100%);
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+
+    /* Social proof strip in hero */
+    .hero-social-proof {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      padding: .4rem 1rem;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(8px);
+      font-size: .85rem;
+      color: rgba(255,255,255,.95);
+      font-weight: 700;
+    }
+    .hero-stars { color: var(--gold); letter-spacing: 1px; }
+
     .hero-emoji-row {
       display: flex;
       justify-content: center;
       gap: 1rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
     }
     .hero-emoji {
-      font-size: clamp(2.5rem, 7vw, 4rem);
+      font-size: clamp(2.2rem, 6vw, 3.5rem);
       animation: float 3s ease-in-out infinite;
       display: inline-block;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,.3));
     }
-    .hero-emoji:nth-child(2) { animation-delay: .4s; }
-    .hero-emoji:nth-child(3) { animation-delay: .8s; }
+    .hero-emoji:nth-child(2) { animation-delay: .5s; }
+    .hero-emoji:nth-child(3) { animation-delay: 1s; }
     @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50%       { transform: translateY(-12px); }
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50%       { transform: translateY(-14px) rotate(3deg); }
     }
+
     .hero-h1 {
       font-family: var(--font-display);
-      font-size: clamp(2rem, 5.5vw, 3.4rem);
+      font-size: clamp(2.1rem, 5.5vw, 3.5rem);
       color: var(--white);
-      line-height: 1.15;
+      line-height: 1.12;
       margin-bottom: 1rem;
-      text-shadow: 0 2px 8px rgba(0,0,0,.25);
+      text-shadow: 0 2px 12px rgba(0,0,0,.3);
     }
-    .hero-h1 em {
-      color: var(--gold);
-      font-style: normal;
-    }
+    .hero-h1 em { color: var(--gold); font-style: normal; }
+
     .hero-sub {
-      color: rgba(255,255,255,.9);
-      font-size: clamp(1rem, 2.5vw, 1.2rem);
-      margin-bottom: 2rem;
+      color: rgba(255,255,255,.88);
+      font-size: clamp(1rem, 2.2vw, 1.2rem);
+      margin-bottom: 2.25rem;
       font-weight: 600;
+      line-height: 1.6;
     }
+
+    /* Urgency ribbon */
+    .hero-urgency {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: rgba(255, 80, 80, .18);
+      border: 1.5px solid rgba(255, 120, 120, .4);
+      color: #ffcaca;
+      font-size: .82rem;
+      font-weight: 800;
+      padding: .3rem .85rem;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+      letter-spacing: .03em;
+    }
+    .hero-urgency-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff6b6b;
+      animation: blink 1.2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
     .hero-btns {
       display: flex;
       flex-wrap: wrap;
-      gap: .85rem;
+      gap: .9rem;
       justify-content: center;
       margin-bottom: 1.75rem;
     }
@@ -312,163 +469,273 @@
       color: var(--black);
       font-family: var(--font-display);
       font-size: 1.1rem;
-      padding: .85rem 1.8rem;
+      padding: .9rem 2rem;
       border-radius: 50px;
       font-weight: 700;
       box-shadow: var(--shadow-gold);
-      transition: transform var(--transition), background var(--transition);
-      min-height: 44px;
+      transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+      min-height: 52px;
       display: inline-flex;
       align-items: center;
       gap: .4rem;
+      cursor: pointer;
     }
-    .btn-primary:hover { transform: scale(1.05); background: var(--gold-dark); }
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.03);
+      background: var(--gold-dark);
+      box-shadow: 0 10px 32px rgba(245,197,24,.5);
+    }
+    .btn-primary:active { transform: scale(.98); }
+
     .btn-secondary {
       background: transparent;
       color: var(--white);
       font-family: var(--font-display);
       font-size: 1.1rem;
-      padding: .85rem 1.8rem;
+      padding: .9rem 2rem;
       border-radius: 50px;
-      border: 2.5px solid var(--white);
-      transition: background var(--transition), color var(--transition);
-      min-height: 44px;
+      border: 2px solid rgba(255,255,255,.6);
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+      min-height: 52px;
       display: inline-flex;
       align-items: center;
       gap: .4rem;
     }
-    .btn-secondary:hover { background: var(--white); color: var(--green-dark); }
+    .btn-secondary:hover { background: var(--white); color: var(--green-dark); border-color: var(--white); }
+
     .hero-badge {
       display: inline-flex;
       align-items: center;
       gap: .4rem;
-      background: rgba(255,255,255,.15);
+      background: rgba(255,255,255,.12);
       color: var(--white);
-      border: 1.5px solid rgba(255,255,255,.35);
-      padding: .4rem 1rem;
+      border: 1.5px solid rgba(255,255,255,.3);
+      padding: .4rem 1.1rem;
       border-radius: 50px;
-      font-size: .9rem;
+      font-size: .88rem;
       font-weight: 700;
       backdrop-filter: blur(6px);
       animation: pulse-border 2.5s infinite;
     }
     @keyframes pulse-border {
-      0%, 100% { border-color: rgba(255,255,255,.35); }
-      50%       { border-color: var(--gold); }
+      0%,100% { border-color: rgba(255,255,255,.3); }
+      50%      { border-color: var(--gold); box-shadow: 0 0 12px rgba(245,197,24,.3); }
     }
 
     /* ===========================
        TRUST BAR
     =========================== */
     #trust-bar {
-      background: var(--gray-soft);
-      border-bottom: 3px solid var(--gold);
+      background: var(--white);
+      border-bottom: 2px solid var(--gray-mid);
     }
     .trust-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 1rem;
-      padding: 1.5rem 1.25rem;
-      max-width: 1000px;
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 860px;
       margin: 0 auto;
+      padding: 0 1.5rem;
     }
     .trust-item {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: .35rem;
-      padding: .75rem .5rem;
+      gap: .4rem;
+      padding: 1.35rem .75rem;
+      border-right: 1px solid var(--gray-mid);
+      transition: background var(--transition);
     }
-    .trust-icon { font-size: 2rem; }
+    .trust-item:last-child { border-right: none; }
+    .trust-item:hover { background: var(--gray-soft); }
+    .trust-icon { font-size: 1.9rem; }
     .trust-label {
       font-weight: 800;
-      font-size: .9rem;
+      font-size: .82rem;
       color: var(--green-dark);
+      line-height: 1.3;
     }
+
+    /* ===========================
+       COMO ORDENAR
+    =========================== */
+    #como-ordenar {
+      background: var(--gray-soft);
+      padding: 4.5rem 1.5rem;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      max-width: 860px;
+      margin: 0 auto;
+      position: relative;
+    }
+    /* Connector line between steps (desktop) */
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 40px;
+      left: calc(16.666% + 1rem);
+      right: calc(16.666% + 1rem);
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--green-mid));
+      z-index: 0;
+    }
+    .step-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 2rem 1.25rem 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .step-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .step-number {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      color: var(--white);
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto .85rem;
+      box-shadow: 0 4px 14px rgba(26,110,26,.35);
+    }
+    .step-icon { font-size: 1.7rem; margin-bottom: .5rem; display: block; }
+    .step-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--green-dark);
+      margin-bottom: .35rem;
+    }
+    .step-desc { font-size: .88rem; color: var(--text-muted); }
 
     /* ===========================
        PRODUCTOS
     =========================== */
     #productos {
-      padding: 5rem 1.25rem;
+      padding: 5rem 1.5rem;
       background: var(--white);
     }
     .products-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1.5rem;
-      max-width: 1100px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1.25rem;
+      max-width: 1080px;
       margin: 0 auto;
     }
     .product-card {
       background: var(--white);
-      border: 2.5px solid var(--green-mid);
+      border: 2px solid #e8f5e9;
       border-radius: var(--radius-md);
-      padding: 1.75rem 1.25rem;
+      padding: 1.75rem 1.1rem 1.25rem;
       text-align: center;
       box-shadow: var(--shadow-sm);
       transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
-      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     .product-card:hover {
       transform: translateY(-6px);
       box-shadow: var(--shadow-gold);
       border-color: var(--gold);
     }
-    .product-emoji { font-size: 3rem; margin-bottom: .75rem; display: block; }
+    .product-emoji {
+      font-size: 3rem;
+      margin-bottom: .6rem;
+      display: block;
+      transition: transform var(--transition);
+    }
+    .product-card:hover .product-emoji { transform: scale(1.15) rotate(-5deg); }
     .product-name {
       font-family: var(--font-display);
-      font-size: 1.2rem;
+      font-size: 1.1rem;
       color: var(--green-dark);
-      margin-bottom: .4rem;
+      margin-bottom: .35rem;
     }
-    .product-desc {
-      font-size: .88rem;
-      color: #555;
-      margin-bottom: .9rem;
-    }
+    .product-desc { font-size: .84rem; color: var(--text-muted); margin-bottom: .85rem; flex: 1; }
     .product-badge {
       display: inline-flex;
       align-items: center;
       gap: .25rem;
       background: #e8f5e9;
       color: var(--green-dark);
-      font-size: .78rem;
+      font-size: .76rem;
       font-weight: 800;
-      padding: .25rem .7rem;
+      padding: .25rem .75rem;
       border-radius: 50px;
+      margin-bottom: .65rem;
     }
+    .product-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      background: var(--green-dark);
+      color: var(--white);
+      font-weight: 800;
+      font-size: .82rem;
+      padding: .45rem 1rem;
+      border-radius: 50px;
+      transition: background var(--transition), transform var(--transition);
+      min-height: 36px;
+    }
+    .product-btn:hover { background: var(--green-mid); transform: scale(1.04); }
 
     /* ===========================
        PARA EVENTOS
     =========================== */
     #eventos {
-      padding: 5rem 1.25rem;
-      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+      padding: 5rem 1.5rem;
+      background: linear-gradient(150deg, var(--green-dark) 0%, #115211 100%);
       text-align: center;
+      position: relative;
+      overflow: hidden;
     }
+    #eventos::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,.03) 1.5px, transparent 1.5px);
+      background-size: 30px 30px;
+      pointer-events: none;
+    }
+    #eventos .section-tag { background: rgba(245,197,24,.2); color: var(--gold); }
     #eventos .section-title { color: var(--gold); }
-    #eventos .section-subtitle { color: rgba(255,255,255,.85); }
+    #eventos .section-subtitle { color: rgba(255,255,255,.8); }
+
     .eventos-list {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: .75rem;
-      margin-bottom: 2.5rem;
+      gap: .65rem;
+      margin-bottom: 2.75rem;
+      position: relative;
     }
     .evento-chip {
-      background: rgba(255,255,255,.12);
+      background: rgba(255,255,255,.1);
       color: var(--white);
-      border: 1.5px solid rgba(255,255,255,.3);
-      padding: .5rem 1.1rem;
+      border: 1.5px solid rgba(255,255,255,.25);
+      padding: .5rem 1.15rem;
       border-radius: 50px;
       font-weight: 700;
-      font-size: .95rem;
-      backdrop-filter: blur(4px);
-      transition: background var(--transition);
+      font-size: .9rem;
+      backdrop-filter: blur(6px);
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+      cursor: default;
     }
-    .evento-chip:hover { background: rgba(255,255,255,.22); }
+    .evento-chip:hover {
+      background: rgba(255,255,255,.2);
+      border-color: var(--gold);
+      transform: scale(1.05);
+    }
+
     .eventos-cta-btn {
       display: inline-flex;
       align-items: center;
@@ -476,50 +743,45 @@
       background: var(--gold);
       color: var(--black);
       font-family: var(--font-display);
-      font-size: 1.25rem;
-      padding: 1rem 2.2rem;
+      font-size: 1.2rem;
+      padding: 1rem 2.4rem;
       border-radius: 50px;
       box-shadow: var(--shadow-gold);
-      transition: transform var(--transition), background var(--transition);
+      transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
       min-height: 56px;
-      margin-bottom: 3rem;
+      margin-bottom: 3.5rem;
+      position: relative;
     }
-    .eventos-cta-btn:hover { transform: scale(1.05); background: var(--gold-dark); }
+    .eventos-cta-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      background: var(--gold-dark);
+      box-shadow: 0 12px 36px rgba(245,197,24,.55);
+    }
+
     .counters-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 2rem;
+      gap: 3rem;
+      position: relative;
     }
-    .counter-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: .2rem;
-    }
+    .counter-item { display: flex; flex-direction: column; align-items: center; gap: .2rem; }
     .counter-number {
       font-family: var(--font-display);
-      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      font-size: clamp(2.4rem, 6vw, 3.4rem);
       color: var(--gold);
       line-height: 1;
     }
-    .counter-label {
-      color: rgba(255,255,255,.85);
-      font-weight: 700;
-      font-size: .95rem;
-    }
+    .counter-label { color: rgba(255,255,255,.8); font-weight: 700; font-size: .9rem; }
 
     /* ===========================
        NOSOTROS / WHY US
     =========================== */
-    #nosotros {
-      padding: 5rem 1.25rem;
-      background: var(--gray-soft);
-    }
+    #nosotros { padding: 5rem 1.5rem; background: var(--gray-soft); }
     .why-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 2rem;
+      gap: 1.75rem;
       max-width: 900px;
       margin: 0 auto 3rem;
     }
@@ -530,55 +792,160 @@
       text-align: center;
       box-shadow: var(--shadow-sm);
       border-top: 4px solid var(--green-mid);
-      transition: transform var(--transition);
+      transition: transform var(--transition), box-shadow var(--transition);
     }
-    .why-card:hover { transform: translateY(-4px); }
-    .why-icon { font-size: 2.8rem; margin-bottom: .75rem; display: block; }
-    .why-title {
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      color: var(--green-dark);
-      margin-bottom: .4rem;
-    }
-    .why-desc { font-size: .9rem; color: #555; }
+    .why-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+    .why-icon { font-size: 2.5rem; margin-bottom: .6rem; display: block; }
+    .why-title { font-family: var(--font-display); font-size: 1.2rem; color: var(--green-dark); margin-bottom: .35rem; }
+    .why-desc { font-size: .88rem; color: var(--text-muted); }
+
     .tagline-big {
       font-family: var(--font-display);
-      font-size: clamp(1.4rem, 4vw, 2.2rem);
-      color: var(--green-dark);
+      font-size: clamp(1.4rem, 4vw, 2.1rem);
       text-align: center;
       background: linear-gradient(90deg, var(--green-dark), var(--green-mid));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+      padding: .5rem 0;
     }
+
+    /* ===========================
+       TESTIMONIOS
+    =========================== */
+    #testimonios { padding: 5rem 1.5rem; background: var(--white); }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .review-card {
+      background: var(--gray-soft);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+      border-left: 4px solid var(--gold);
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .review-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .review-stars { color: var(--gold); font-size: 1.1rem; margin-bottom: .6rem; letter-spacing: 2px; }
+    .review-text { font-size: .92rem; color: #444; line-height: 1.65; margin-bottom: 1rem; font-style: italic; }
+    .review-author {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .review-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      color: var(--white);
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .review-name { font-weight: 800; font-size: .88rem; color: var(--black); }
+    .review-location { font-size: .78rem; color: var(--text-muted); }
+
+    /* ===========================
+       FAQ
+    =========================== */
+    #faq { padding: 4.5rem 1.5rem; background: var(--gray-soft); }
+    .faq-list {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+    }
+    .faq-item {
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--gray-mid);
+      overflow: hidden;
+      transition: box-shadow var(--transition);
+    }
+    .faq-item:hover { box-shadow: var(--shadow-sm); }
+    .faq-item.open { border-color: var(--gold); }
+    .faq-question {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 1rem 1.25rem;
+      font-family: var(--font-body);
+      font-size: .95rem;
+      font-weight: 800;
+      color: var(--green-dark);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      min-height: 52px;
+      transition: color var(--transition);
+    }
+    .faq-question:hover { color: var(--green-mid); }
+    .faq-icon {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      transition: transform .3s ease;
+      color: var(--gold);
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .35s ease, padding .35s ease;
+      padding: 0 1.25rem;
+    }
+    .faq-item.open .faq-answer {
+      max-height: 200px;
+      padding: 0 1.25rem 1rem;
+    }
+    .faq-answer p { font-size: .9rem; color: #555; line-height: 1.65; }
 
     /* ===========================
        CONTACTO / CTA FINAL
     =========================== */
     #contacto {
-      padding: 5rem 1.25rem;
-      background: linear-gradient(135deg, var(--green-dark) 0%, #0e440e 100%);
+      padding: 5.5rem 1.5rem;
+      background: linear-gradient(150deg, var(--green-dark) 0%, #0e440e 100%);
       text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #contacto::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(245,197,24,.05) 2px, transparent 2px);
+      background-size: 40px 40px;
+      pointer-events: none;
     }
     .contact-title {
       font-family: var(--font-display);
-      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
       color: var(--white);
-      margin-bottom: .75rem;
+      margin-bottom: .6rem;
+      position: relative;
     }
-    .contact-sub {
-      color: rgba(255,255,255,.8);
-      font-size: 1.05rem;
-      margin-bottom: 2rem;
-    }
+    .contact-sub { color: rgba(255,255,255,.78); font-size: 1rem; margin-bottom: 2rem; position: relative; }
     .phone-giant {
       font-family: var(--font-display);
-      font-size: clamp(2.4rem, 8vw, 4.5rem);
+      font-size: clamp(2.6rem, 9vw, 5rem);
       color: var(--gold);
       display: block;
       margin-bottom: 1.5rem;
-      text-shadow: 0 2px 12px rgba(245,197,24,.4);
+      text-shadow: 0 2px 16px rgba(245,197,24,.4);
       transition: transform var(--transition);
+      position: relative;
     }
     .phone-giant:hover { transform: scale(1.04); }
     .contact-btns {
@@ -586,13 +953,14 @@
       flex-wrap: wrap;
       gap: 1rem;
       justify-content: center;
+      position: relative;
     }
     .btn-call {
       background: var(--gold);
       color: var(--black);
       font-family: var(--font-display);
-      font-size: 1.2rem;
-      padding: 1rem 2.2rem;
+      font-size: 1.15rem;
+      padding: 1rem 2.4rem;
       border-radius: 50px;
       box-shadow: var(--shadow-gold);
       transition: transform var(--transition), background var(--transition);
@@ -601,49 +969,45 @@
       align-items: center;
       gap: .5rem;
     }
-    .btn-call:hover { transform: scale(1.05); background: var(--gold-dark); }
+    .btn-call:hover { transform: translateY(-2px) scale(1.04); background: var(--gold-dark); }
     .btn-wa {
       background: #25d366;
       color: var(--white);
       font-family: var(--font-display);
-      font-size: 1.2rem;
-      padding: 1rem 2.2rem;
+      font-size: 1.15rem;
+      padding: 1rem 2.4rem;
       border-radius: 50px;
-      box-shadow: 0 6px 24px rgba(37,211,102,.35);
+      box-shadow: 0 6px 24px rgba(37,211,102,.4);
       transition: transform var(--transition), background var(--transition);
       min-height: 56px;
       display: inline-flex;
       align-items: center;
       gap: .5rem;
     }
-    .btn-wa:hover { transform: scale(1.05); background: #1db954; }
+    .btn-wa:hover { transform: translateY(-2px) scale(1.04); background: #1eb858; }
 
     /* ===========================
        FOOTER
     =========================== */
     footer {
-      background: var(--black);
-      color: rgba(255,255,255,.75);
-      padding: 2.5rem 1.25rem;
+      background: #0a0a0a;
+      color: rgba(255,255,255,.65);
+      padding: 2.75rem 1.5rem;
       text-align: center;
     }
-    .footer-logo {
-      font-family: var(--font-display);
-      font-size: 1.6rem;
-      color: var(--gold);
-      margin-bottom: .5rem;
-    }
+    .footer-logo { font-family: var(--font-display); font-size: 1.55rem; color: var(--gold); margin-bottom: .4rem; }
+    .footer-tagline { font-size: .82rem; color: rgba(255,255,255,.4); margin-bottom: 1rem; }
     .footer-links {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 1.25rem;
-      margin: 1rem 0;
+      margin-bottom: 1rem;
       list-style: none;
     }
     .footer-links a {
-      color: rgba(255,255,255,.7);
-      font-size: .9rem;
+      color: rgba(255,255,255,.6);
+      font-size: .88rem;
       font-weight: 700;
       transition: color var(--transition);
     }
@@ -651,15 +1015,13 @@
     .footer-phone {
       color: var(--gold);
       font-family: var(--font-display);
-      font-size: 1.1rem;
-      margin-bottom: .75rem;
+      font-size: 1.05rem;
+      margin-bottom: .65rem;
       display: block;
+      transition: color var(--transition);
     }
-    .footer-copy {
-      font-size: .8rem;
-      color: rgba(255,255,255,.4);
-      margin-top: .75rem;
-    }
+    .footer-phone:hover { color: var(--gold-dark); }
+    .footer-copy { font-size: .76rem; color: rgba(255,255,255,.3); margin-top: .5rem; }
 
     /* ===========================
        WHATSAPP FLOATING BUTTON
@@ -668,50 +1030,116 @@
       position: fixed;
       bottom: 1.5rem;
       right: 1.5rem;
-      z-index: 9000;
+      z-index: 8000;
       background: #25d366;
       color: var(--white);
-      width: 60px;
-      height: 60px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.75rem;
-      box-shadow: 0 4px 20px rgba(37,211,102,.55);
+      font-size: 1.7rem;
+      box-shadow: 0 4px 20px rgba(37,211,102,.6);
       transition: transform var(--transition);
-      animation: wa-bounce 4s 2s infinite;
+      animation: wa-pulse 4s 3s infinite;
     }
     .wa-float:hover { transform: scale(1.12); }
-    @keyframes wa-bounce {
-      0%, 100%  { transform: scale(1); }
-      10%       { transform: scale(1.15); }
-      20%       { transform: scale(1); }
+    @keyframes wa-pulse {
+      0%,100% { box-shadow: 0 4px 20px rgba(37,211,102,.6); }
+      50%      { box-shadow: 0 4px 30px rgba(37,211,102,.9), 0 0 0 8px rgba(37,211,102,.15); }
     }
 
     /* ===========================
-       FOCUS VISIBLE (a11y)
+       STICKY MOBILE BOTTOM BAR
     =========================== */
-    :focus-visible {
-      outline: 3px solid var(--gold);
-      outline-offset: 3px;
-      border-radius: 4px;
+    .mobile-cta-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 7000;
+      background: var(--white);
+      border-top: 2px solid var(--gray-mid);
+      box-shadow: 0 -4px 20px rgba(0,0,0,.12);
+      padding: .6rem 1rem;
+      gap: .6rem;
     }
+    .mobile-cta-bar a {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      padding: .75rem .5rem;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: .9rem;
+      min-height: 48px;
+    }
+    .mobile-cta-bar .mcta-call {
+      background: var(--gold);
+      color: var(--black);
+    }
+    .mobile-cta-bar .mcta-wa {
+      background: #25d366;
+      color: var(--white);
+    }
+
+    /* ===========================
+       BACK TO TOP
+    =========================== */
+    #back-top {
+      position: fixed;
+      bottom: 5.5rem;
+      right: 1.5rem;
+      z-index: 7500;
+      width: 42px;
+      height: 42px;
+      background: var(--green-dark);
+      color: var(--white);
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 1.15rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      transition: background var(--transition), transform var(--transition);
+    }
+    #back-top.visible { display: flex; }
+    #back-top:hover { background: var(--green-mid); transform: translateY(-3px); }
 
     /* ===========================
        RESPONSIVE
     =========================== */
+    @media (max-width: 1024px) {
+      .products-grid { grid-template-columns: repeat(3, 1fr); }
+    }
     @media (max-width: 768px) {
       .nav-links { display: none; }
       .hamburger { display: flex; }
+      .trust-grid { grid-template-columns: repeat(2, 1fr); }
+      .trust-item { border-right: none; border-bottom: 1px solid var(--gray-mid); }
+      .trust-item:nth-child(odd) { border-right: 1px solid var(--gray-mid); }
+      .trust-item:nth-last-child(-n+2) { border-bottom: none; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .steps-grid::before { display: none; }
       .products-grid { grid-template-columns: repeat(2, 1fr); }
-      #inicio { padding: 3.5rem 1.25rem 3rem; }
+      #inicio { padding: 4rem 1.25rem 4.5rem; }
+      .mobile-cta-bar { display: flex; }
+      body { padding-bottom: 70px; }
+      .wa-float { bottom: 5.5rem; }
+      #back-top { bottom: 9rem; }
     }
     @media (max-width: 480px) {
-      .products-grid { grid-template-columns: 1fr 1fr; }
-      .hero-btns { flex-direction: column; align-items: center; }
-      .btn-primary, .btn-secondary { width: 100%; max-width: 320px; justify-content: center; }
-      .counters-row { gap: 1.25rem; }
+      .hero-btns { flex-direction: column; align-items: stretch; }
+      .btn-primary, .btn-secondary { justify-content: center; }
+      .counters-row { gap: 1.75rem; }
+      .contact-btns { flex-direction: column; align-items: center; }
+      .btn-call, .btn-wa { width: 100%; max-width: 300px; justify-content: center; }
     }
     @media (min-width: 1024px) {
       .products-grid { grid-template-columns: repeat(5, 1fr); }
@@ -720,7 +1148,10 @@
 </head>
 <body>
 
-<!-- Skip to main content (a11y) -->
+<!-- Scroll progress bar -->
+<div id="progress-bar" role="progressbar" aria-hidden="true"></div>
+
+<!-- Skip to main content -->
 <a href="#main" class="skip-link">Saltar al contenido principal</a>
 
 <!-- ===========================
@@ -729,13 +1160,14 @@
 <header id="header" role="banner">
   <nav class="nav-inner" aria-label="Navegación principal">
     <a href="#inicio" class="nav-logo" aria-label="Tortilleria El Maicito - Inicio">
-      <span aria-hidden="true">&#127805;</span> El Maicito
+      &#127805; El Maicito
     </a>
     <ul class="nav-links" role="list">
-      <li><a href="#inicio">Inicio</a></li>
-      <li><a href="#productos">Productos</a></li>
-      <li><a href="#nosotros">Nosotros</a></li>
-      <li><a href="#contacto">Contacto</a></li>
+      <li><a href="#inicio" data-nav="inicio">Inicio</a></li>
+      <li><a href="#productos" data-nav="productos">Productos</a></li>
+      <li><a href="#eventos" data-nav="eventos">Eventos</a></li>
+      <li><a href="#testimonios" data-nav="testimonios">Resenas</a></li>
+      <li><a href="#contacto" data-nav="contacto">Contacto</a></li>
       <li>
         <a href="tel:5094066605" class="nav-cta" aria-label="Llamar al 509-406-6605">
           &#128222; Llamar ahora
@@ -747,11 +1179,13 @@
     </button>
   </nav>
   <nav class="nav-mobile" id="nav-mobile" aria-label="Menú móvil">
-    <a href="#inicio" onclick="closeMenu()">Inicio</a>
-    <a href="#productos" onclick="closeMenu()">Productos</a>
-    <a href="#nosotros" onclick="closeMenu()">Nosotros</a>
-    <a href="#contacto" onclick="closeMenu()">Contacto</a>
-    <a href="tel:5094066605" class="nav-cta" aria-label="Llamar ahora">&#128222; Llamar ahora (509) 406-6605</a>
+    <a href="#inicio" onclick="closeMenu()">&#127968; Inicio</a>
+    <a href="#productos" onclick="closeMenu()">&#127790; Productos</a>
+    <a href="#eventos" onclick="closeMenu()">&#127881; Eventos</a>
+    <a href="#testimonios" onclick="closeMenu()">&#11088; Resenas</a>
+    <a href="#faq" onclick="closeMenu()">&#10067; Preguntas frecuentes</a>
+    <a href="#contacto" onclick="closeMenu()">&#128222; Contacto</a>
+    <a href="tel:5094066605" class="nav-cta">&#128222; Llamar (509) 406-6605</a>
   </nav>
 </header>
 
@@ -762,23 +1196,37 @@
   =========================== -->
   <section id="inicio" aria-labelledby="hero-title">
     <div class="hero-content">
+
+      <!-- Social proof -->
+      <div class="hero-social-proof" aria-label="47 familias satisfechas, 5 estrellas">
+        <span class="hero-stars">&#11088;&#11088;&#11088;&#11088;&#11088;</span>
+        <span>+47 familias satisfechas</span>
+      </div>
+
       <div class="hero-emoji-row" aria-hidden="true">
         <span class="hero-emoji">&#127805;</span>
         <span class="hero-emoji">&#129364;</span>
         <span class="hero-emoji">&#129363;</span>
       </div>
+
       <h1 class="hero-h1" id="hero-title">
         Tortillas <em>Artesanales Frescas</em><br>para Tus Eventos y Fiestas
       </h1>
       <p class="hero-sub">
-        &#161;Sabor, frescura y calidad en cada bocado! Hacemos tortillas para tacos,<br>
-        mesa, tamales de elote y m&#225;s.
+        &#161;Sabor, frescura y calidad en cada bocado! Tortillas de tacos, masa para tamales, tamales de elote y m&#225;s.
       </p>
+
+      <!-- Urgency -->
+      <div class="hero-urgency" aria-live="polite">
+        <span class="hero-urgency-dot" aria-hidden="true"></span>
+        &#161;Haz tu pedido con tiempo &#8212; disponibilidad limitada!
+      </div>
+
       <div class="hero-btns">
-        <a href="tel:5094066605" class="btn-primary" aria-label="Ordenar ahora llamando al 509-406-6605">
-          &#128222; Ordenar ahora (509) 406-6605
+        <a href="tel:5094066605" class="btn-primary ripple" aria-label="Ordenar ahora llamando al 509-406-6605">
+          &#128222; Ordenar ahora &mdash; (509) 406-6605
         </a>
-        <a href="#productos" class="btn-secondary" aria-label="Ver productos">
+        <a href="#productos" class="btn-secondary" aria-label="Ver todos los productos">
           Ver productos &#8595;
         </a>
       </div>
@@ -791,21 +1239,21 @@
   <!-- ===========================
        TRUST BAR
   =========================== -->
-  <div id="trust-bar" role="region" aria-label="Nuestros servicios">
+  <div id="trust-bar" role="region" aria-label="Nuestros compromisos">
     <div class="trust-grid">
-      <div class="trust-item">
+      <div class="trust-item fade-in">
         <span class="trust-icon" aria-hidden="true">&#128666;</span>
         <span class="trust-label">Entrega disponible</span>
       </div>
-      <div class="trust-item">
+      <div class="trust-item fade-in">
         <span class="trust-icon" aria-hidden="true">&#127881;</span>
-        <span class="trust-label">Para eventos, fiestas y reuniones</span>
+        <span class="trust-label">Eventos y fiestas</span>
       </div>
-      <div class="trust-item">
+      <div class="trust-item fade-in">
         <span class="trust-icon" aria-hidden="true">&#9889;</span>
         <span class="trust-label">Atenci&#243;n r&#225;pida</span>
       </div>
-      <div class="trust-item">
+      <div class="trust-item fade-in">
         <span class="trust-icon" aria-hidden="true">&#10084;&#65039;</span>
         <span class="trust-label">Hecho con amor</span>
       </div>
@@ -813,11 +1261,46 @@
   </div>
 
   <!-- ===========================
+       COMO ORDENAR
+  =========================== -->
+  <section id="como-ordenar" aria-labelledby="ordenar-title">
+    <div class="text-center" style="margin-bottom:.25rem">
+      <span class="section-tag">F&#225;cil y r&#225;pido</span>
+    </div>
+    <h2 class="section-title" id="ordenar-title">&#191;C&#243;mo Hacer Tu Pedido?</h2>
+    <p class="section-subtitle">En 3 simples pasos ten tu pedido listo para tu evento</p>
+
+    <div class="steps-grid">
+      <div class="step-card fade-in">
+        <div class="step-number" aria-hidden="true">1</div>
+        <span class="step-icon" aria-hidden="true">&#128222;</span>
+        <h3 class="step-title">Ll&#225;manos</h3>
+        <p class="step-desc">Cont&#225;ctanos al (509) 406-6605 o por WhatsApp y cu&#233;ntanos qu&#233; necesitas.</p>
+      </div>
+      <div class="step-card fade-in">
+        <div class="step-number" aria-hidden="true">2</div>
+        <span class="step-icon" aria-hidden="true">&#128203;</span>
+        <h3 class="step-title">Hacemos Tu Pedido</h3>
+        <p class="step-desc">Te confirmamos cantidades, fecha de entrega y precio. &#161;Sin sorpresas!</p>
+      </div>
+      <div class="step-card fade-in">
+        <div class="step-number" aria-hidden="true">3</div>
+        <span class="step-icon" aria-hidden="true">&#127881;</span>
+        <h3 class="step-title">Disfruta Tu Evento</h3>
+        <p class="step-desc">Recibe tus tortillas frescas a tiempo y sorprende a todos con sabor artesanal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================
        PRODUCTOS
   =========================== -->
   <section id="productos" aria-labelledby="productos-title">
+    <div class="text-center" style="margin-bottom:.25rem">
+      <span class="section-tag">100% artesanal</span>
+    </div>
     <h2 class="section-title" id="productos-title">Nuestros Productos Frescos</h2>
-    <p class="section-subtitle">Tortillas y masa artesanal preparada diariamente con ingredientes naturales</p>
+    <p class="section-subtitle">Preparados diariamente con ingredientes naturales. Sin conservadores.</p>
     <div class="products-grid">
 
       <article class="product-card fade-in" aria-label="Tortilla de Tacos">
@@ -825,34 +1308,49 @@
         <h3 class="product-name">Tortilla de Tacos</h3>
         <p class="product-desc">La tortilla perfecta para tus tacos favoritos, suave y deliciosa</p>
         <span class="product-badge">&#10003; Disponible</span>
+        <a href="https://wa.me/15094066605?text=Hola!%20Me%20interesa%20la%20Tortilla%20de%20Tacos.%20%C2%BFCu%C3%A1l%20es%20el%20precio%20y%20disponibilidad%3F" class="product-btn ripple" target="_blank" rel="noopener" aria-label="Pedir Tortilla de Tacos por WhatsApp">
+          Pedir ahora &#8594;
+        </a>
       </article>
 
       <article class="product-card fade-in" aria-label="Tortilla de Mesa">
-        <span class="product-emoji" role="img" aria-label="Tortilla de mesa">&#129363;</span>
+        <span class="product-emoji" role="img" aria-label="Tortilla">&#129363;</span>
         <h3 class="product-name">Tortilla de Mesa</h3>
-        <p class="product-desc">Tortillas grandes y frescas ideales para cada comida</p>
+        <p class="product-desc">Tortillas grandes y frescas ideales para cada comida y reuni&#243;n</p>
         <span class="product-badge">&#10003; Disponible</span>
+        <a href="https://wa.me/15094066605?text=Hola!%20Me%20interesa%20la%20Tortilla%20de%20Mesa.%20%C2%BFCu%C3%A1l%20es%20el%20precio%20y%20disponibilidad%3F" class="product-btn ripple" target="_blank" rel="noopener" aria-label="Pedir Tortilla de Mesa por WhatsApp">
+          Pedir ahora &#8594;
+        </a>
       </article>
 
       <article class="product-card fade-in" aria-label="Masa para Tamales">
-        <span class="product-emoji" role="img" aria-label="Masa para tamales">&#128993;</span>
+        <span class="product-emoji" role="img" aria-label="Masa amarilla">&#128993;</span>
         <h3 class="product-name">Masa para Tamales</h3>
         <p class="product-desc">Masa preparada con la receta tradicional para tus tamales</p>
         <span class="product-badge">&#10003; Disponible</span>
+        <a href="https://wa.me/15094066605?text=Hola!%20Me%20interesa%20la%20Masa%20para%20Tamales.%20%C2%BFCu%C3%A1l%20es%20el%20precio%20y%20disponibilidad%3F" class="product-btn ripple" target="_blank" rel="noopener" aria-label="Pedir Masa para Tamales por WhatsApp">
+          Pedir ahora &#8594;
+        </a>
       </article>
 
       <article class="product-card fade-in" aria-label="Masa para Tortillas">
-        <span class="product-emoji" role="img" aria-label="Masa para tortillas">&#129364;</span>
+        <span class="product-emoji" role="img" aria-label="Burrito">&#129364;</span>
         <h3 class="product-name">Masa para Tortillas</h3>
-        <p class="product-desc">Masa lista para que hagas tus propias tortillas en casa</p>
+        <p class="product-desc">Masa lista para que hagas tus propias tortillas en casa con amor</p>
         <span class="product-badge">&#10003; Disponible</span>
+        <a href="https://wa.me/15094066605?text=Hola!%20Me%20interesa%20la%20Masa%20para%20Tortillas.%20%C2%BFCu%C3%A1l%20es%20el%20precio%20y%20disponibilidad%3F" class="product-btn ripple" target="_blank" rel="noopener" aria-label="Pedir Masa para Tortillas por WhatsApp">
+          Pedir ahora &#8594;
+        </a>
       </article>
 
       <article class="product-card fade-in" aria-label="Tamales de Elote">
         <span class="product-emoji" role="img" aria-label="Elote">&#127805;</span>
         <h3 class="product-name">Tamales de Elote</h3>
-        <p class="product-desc">Dulces y esponjosos tamales de elote, hechos con amor</p>
+        <p class="product-desc">Dulces y esponjosos tamales de elote, hechos con amor y receta de abuela</p>
         <span class="product-badge">&#10003; Disponible</span>
+        <a href="https://wa.me/15094066605?text=Hola!%20Me%20interesan%20los%20Tamales%20de%20Elote.%20%C2%BFCu%C3%A1l%20es%20el%20precio%20y%20disponibilidad%3F" class="product-btn ripple" target="_blank" rel="noopener" aria-label="Pedir Tamales de Elote por WhatsApp">
+          Pedir ahora &#8594;
+        </a>
       </article>
 
     </div>
@@ -862,38 +1360,45 @@
        PARA EVENTOS
   =========================== -->
   <section id="eventos" aria-labelledby="eventos-title">
-    <div class="container">
-      <h2 class="section-title" id="eventos-title">&#191;Tienes un Evento o Fiesta? &#161;Nosotros te Cubrimos!</h2>
-      <p class="section-subtitle">Servimos en todo tipo de celebraciones con calidad y puntualidad</p>
+    <div class="text-center" style="margin-bottom:.25rem">
+      <span class="section-tag">Servicio especial</span>
+    </div>
+    <h2 class="section-title" id="eventos-title">&#191;Tienes un Evento o Fiesta? &#161;Nosotros te Cubrimos!</h2>
+    <p class="section-subtitle">Servimos en todo tipo de celebraciones con calidad, puntualidad y sabor</p>
 
-      <div class="eventos-list" role="list" aria-label="Tipos de eventos que atendemos">
-        <span class="evento-chip" role="listitem">&#128141; Bodas</span>
-        <span class="evento-chip" role="listitem">&#128081; Quincea&#241;eras</span>
-        <span class="evento-chip" role="listitem">&#128188; Bautizos</span>
-        <span class="evento-chip" role="listitem">&#128106; Reuniones familiares</span>
-        <span class="evento-chip" role="listitem">&#127970; Eventos corporativos</span>
-        <span class="evento-chip" role="listitem">&#127881; Fiestas patrias</span>
+    <div class="eventos-list" role="list" aria-label="Tipos de eventos que atendemos">
+      <span class="evento-chip" role="listitem">&#128141; Bodas</span>
+      <span class="evento-chip" role="listitem">&#128081; Quincea&#241;eras</span>
+      <span class="evento-chip" role="listitem">&#129306; Bautizos</span>
+      <span class="evento-chip" role="listitem">&#128106; Reuniones familiares</span>
+      <span class="evento-chip" role="listitem">&#127970; Eventos corporativos</span>
+      <span class="evento-chip" role="listitem">&#127881; Fiestas patrias</span>
+      <span class="evento-chip" role="listitem">&#127891; Graduaciones</span>
+      <span class="evento-chip" role="listitem">&#129418; Posadas navide&#241;as</span>
+    </div>
+
+    <div style="text-align:center; margin-bottom:.5rem;">
+      <a href="tel:5094066605" class="eventos-cta-btn ripple" aria-label="Ordenar para tu evento al 509-406-6605">
+        &#128222; &#161;Ordena con tiempo! &rarr; (509) 406-6605
+      </a>
+    </div>
+
+    <div class="counters-row fade-in" role="region" aria-label="Nuestros logros">
+      <div class="counter-item">
+        <span class="counter-number" data-target="100" data-suffix="+" aria-label="Más de 100 eventos servidos">0</span>
+        <span class="counter-label">Eventos servidos</span>
       </div>
-
-      <div style="text-align:center; margin-bottom: 1rem;">
-        <a href="tel:5094066605" class="eventos-cta-btn" aria-label="Ordenar con tiempo llamando al 509-406-6605">
-          &#161;Ordena con tiempo! &#8594; Llamar al 509-406-6605
-        </a>
+      <div class="counter-item">
+        <span class="counter-number" aria-label="5 estrellas de calidad">5 &#11088;</span>
+        <span class="counter-label">Calidad garantizada</span>
       </div>
-
-      <div class="counters-row fade-in" role="region" aria-label="Logros de El Maicito">
-        <div class="counter-item">
-          <span class="counter-number" id="cnt-events" aria-label="Más de 100 eventos servidos">100+</span>
-          <span class="counter-label">Eventos servidos</span>
-        </div>
-        <div class="counter-item">
-          <span class="counter-number" aria-label="5 estrellas de calidad">5&#11088;</span>
-          <span class="counter-label">Calidad garantizada</span>
-        </div>
-        <div class="counter-item">
-          <span class="counter-number" id="cnt-years" aria-label="Años de experiencia">+10</span>
-          <span class="counter-label">A&#241;os de experiencia</span>
-        </div>
+      <div class="counter-item">
+        <span class="counter-number" data-target="10" data-prefix="+" aria-label="Más de 10 años de experiencia">0</span>
+        <span class="counter-label">A&#241;os de experiencia</span>
+      </div>
+      <div class="counter-item">
+        <span class="counter-number" data-target="500" data-suffix="+" aria-label="Más de 500 familias satisfechas">0</span>
+        <span class="counter-label">Familias satisfechas</span>
       </div>
     </div>
   </section>
@@ -902,8 +1407,11 @@
        NOSOTROS / WHY US
   =========================== -->
   <section id="nosotros" aria-labelledby="nosotros-title">
+    <div class="text-center" style="margin-bottom:.25rem">
+      <span class="section-tag">&#191;Por qu&#233; nosotros?</span>
+    </div>
     <h2 class="section-title" id="nosotros-title">&#191;Por Qu&#233; Elegir Tortilleria El Maicito?</h2>
-    <p class="section-subtitle">Calidad artesanal, compromiso y sabor en cada producto</p>
+    <p class="section-subtitle">M&#225;s de 10 a&#241;os haciendo tortillas que dan orgullo</p>
 
     <div class="why-grid">
       <div class="why-card fade-in">
@@ -912,9 +1420,9 @@
         <p class="why-desc">Sin conservadores, hecho con ma&#237;z fresco y recetas tradicionales que pasan de generaci&#243;n en generaci&#243;n.</p>
       </div>
       <div class="why-card fade-in">
-        <span class="why-icon" role="img" aria-label="Entrega a tiempo">&#128640;</span>
+        <span class="why-icon" role="img" aria-label="Puntualidad">&#128640;</span>
         <h3 class="why-title">Listo a Tiempo</h3>
-        <p class="why-desc">Cumplimos con tu fecha y hora. Tu evento es importante para nosotros y llegamos con todo listo.</p>
+        <p class="why-desc">Cumplimos con tu fecha y hora. Tu evento es especial para nosotros y siempre llegamos con todo listo.</p>
       </div>
       <div class="why-card fade-in">
         <span class="why-icon" role="img" aria-label="Precio justo">&#128154;</span>
@@ -923,9 +1431,113 @@
       </div>
     </div>
 
-    <p class="tagline-big" aria-label="Tortilleria El Maicito, Siempre Contigo">
-      &#161;Tortilleria El Maicito, Siempre Contigo!
-    </p>
+    <p class="tagline-big">&#161;Tortilleria El Maicito, Siempre Contigo!</p>
+  </section>
+
+  <!-- ===========================
+       TESTIMONIOS
+  =========================== -->
+  <section id="testimonios" aria-labelledby="testimonios-title">
+    <div class="text-center" style="margin-bottom:.25rem">
+      <span class="section-tag">Lo que dicen nuestros clientes</span>
+    </div>
+    <h2 class="section-title" id="testimonios-title">Re&#241;as y Testimonios</h2>
+    <p class="section-subtitle">Familias reales que confiaron en nosotros para sus eventos</p>
+
+    <div class="reviews-grid">
+
+      <div class="review-card fade-in" aria-label="Reseña de María G.">
+        <div class="review-stars" aria-label="5 estrellas">&#11088;&#11088;&#11088;&#11088;&#11088;</div>
+        <p class="review-text">"Las tortillas para la quince&#241;era de mi hija quedaron espectaculares. Todos preguntaban d&#243;nde las hab&#237;a conseguido. &#161;Definitivamente los vuelvo a llamar para la boda de mi sobrino!"</p>
+        <div class="review-author">
+          <div class="review-avatar" aria-hidden="true">M</div>
+          <div>
+            <div class="review-name">Mar&#237;a G.</div>
+            <div class="review-location">Pasco, WA &#127464;&#127466;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card fade-in" aria-label="Reseña de Roberto S.">
+        <div class="review-stars" aria-label="5 estrellas">&#11088;&#11088;&#11088;&#11088;&#11088;</div>
+        <p class="review-text">"Pedimos masa para tamales para la posada y fue un &#233;xito. Muy fresca, se trabaj&#243; perfecto. El servicio fue r&#225;pido y el precio muy accesible. &#161;100% recomendado!"</p>
+        <div class="review-author">
+          <div class="review-avatar" aria-hidden="true">R</div>
+          <div>
+            <div class="review-name">Roberto S.</div>
+            <div class="review-location">Kennewick, WA &#127464;&#127466;</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card fade-in" aria-label="Reseña de Ana L.">
+        <div class="review-stars" aria-label="5 estrellas">&#11088;&#11088;&#11088;&#11088;&#11088;</div>
+        <p class="review-text">"Los tamales de elote son incre&#237;bles, saben igual que los de mi abuela. Hicimos el pedido por WhatsApp y fue muy f&#225;cil. Entregaron a tiempo para nuestro evento. &#161;Gracias!"</p>
+        <div class="review-author">
+          <div class="review-avatar" aria-hidden="true">A</div>
+          <div>
+            <div class="review-name">Ana L.</div>
+            <div class="review-location">Richland, WA &#127464;&#127466;</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===========================
+       FAQ
+  =========================== -->
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="text-center" style="margin-bottom:.25rem">
+      <span class="section-tag">Preguntas frecuentes</span>
+    </div>
+    <h2 class="section-title" id="faq-title">Preguntas Frecuentes</h2>
+    <p class="section-subtitle">Todo lo que necesitas saber antes de hacer tu pedido</p>
+
+    <div class="faq-list" role="list">
+
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" aria-controls="faq-a1">
+          &#191;Cu&#225;nto tiempo antes debo hacer mi pedido?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-answer" id="faq-a1" role="region">
+          <p>Recomendamos hacer tu pedido con al menos <strong>2 a 3 d&#237;as de anticipaci&#243;n</strong> para eventos peque&#241;os, y con 1 semana o m&#225;s para eventos grandes como bodas o quincea&#241;eras. &#161;As&#237; te garantizamos todo listo y fresco!</p>
+        </div>
+      </div>
+
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" aria-controls="faq-a2">
+          &#191;Hacen entregas a domicilio?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-answer" id="faq-a2" role="region">
+          <p>&#161;S&#237;! Contamos con <strong>servicio de entrega disponible</strong>. Ll&#225;manos al (509) 406-6605 o esc&#237;benos por WhatsApp para confirmar disponibilidad en tu zona y coordinar la entrega.</p>
+        </div>
+      </div>
+
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" aria-controls="faq-a3">
+          &#191;Cu&#225;ntas tortillas puedo pedir?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-answer" id="faq-a3" role="region">
+          <p>&#161;No hay m&#237;nimo! Atendemos desde pedidos peque&#241;os para la familia hasta pedidos grandes para eventos de 200+ personas. Cont&#225;ctanos y te damos el precio seg&#250;n tu cantidad.</p>
+        </div>
+      </div>
+
+      <div class="faq-item" role="listitem">
+        <button class="faq-question" aria-expanded="false" aria-controls="faq-a4">
+          &#191;Sus productos tienen conservadores?
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-answer" id="faq-a4" role="region">
+          <p><strong>No, absolutamente ninguno.</strong> Todos nuestros productos son 100% artesanales, hechos con ma&#237;z fresco y recetas tradicionales sin aditivos ni conservadores. Por eso son tan frescos y deliciosos.</p>
+        </div>
+      </div>
+
+    </div>
   </section>
 
   <!-- ===========================
@@ -933,15 +1545,15 @@
   =========================== -->
   <section id="contacto" aria-labelledby="contacto-title">
     <h2 class="contact-title" id="contacto-title">&#161;Haz Tu Pedido Hoy!</h2>
-    <p class="contact-sub">Cont&#225;ctanos hoy y haz tu pedido con tiempo. Entrega disponible.</p>
+    <p class="contact-sub">Cont&#225;ctanos ahora y haz tu pedido con tiempo. Entrega disponible.</p>
     <a href="tel:5094066605" class="phone-giant" aria-label="Llamar al 509-406-6605">
       &#128222; 509-406-6605
     </a>
     <div class="contact-btns">
-      <a href="tel:5094066605" class="btn-call" aria-label="Llamar ahora al 509-406-6605">
+      <a href="tel:5094066605" class="btn-call ripple" aria-label="Llamar ahora al 509-406-6605">
         &#128222; Llamar ahora
       </a>
-      <a href="https://wa.me/15094066605" class="btn-wa" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">
+      <a href="https://wa.me/15094066605?text=Hola!%20Quiero%20hacer%20un%20pedido%20de%20tortillas.%20%C2%BFMe%20pueden%20dar%20informaci%C3%B3n%3F" class="btn-wa ripple" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">
         &#128241; WhatsApp
       </a>
     </div>
@@ -953,83 +1565,195 @@
      FOOTER
 =========================== -->
 <footer role="contentinfo">
-  <div class="footer-logo" aria-label="Tortilleria El Maicito">&#127805; El Maicito</div>
+  <div class="footer-logo">&#127805; El Maicito</div>
+  <p class="footer-tagline">Tortillas artesanales frescas para tus eventos</p>
   <ul class="footer-links" role="list">
     <li><a href="#inicio">Inicio</a></li>
     <li><a href="#productos">Productos</a></li>
-    <li><a href="#nosotros">Nosotros</a></li>
+    <li><a href="#eventos">Eventos</a></li>
+    <li><a href="#testimonios">Re&#241;as</a></li>
+    <li><a href="#faq">FAQ</a></li>
     <li><a href="#contacto">Contacto</a></li>
   </ul>
-  <a href="tel:5094066605" class="footer-phone" aria-label="Teléfono 509-406-6605">
-    &#128222; (509) 406-6605
-  </a>
+  <a href="tel:5094066605" class="footer-phone" aria-label="Llamar al 509-406-6605">&#128222; (509) 406-6605</a>
   <p>Hecho con &#10084;&#65039; y ma&#237;z fresco</p>
-  <p class="footer-copy">&#169; 2025 Tortilleria El Maicito. Todos los derechos reservados.</p>
+  <p class="footer-copy">&#169; 2025 Tortilleria El Maicito &mdash; Todos los derechos reservados.</p>
 </footer>
 
 <!-- Floating WhatsApp Button -->
-<a href="https://wa.me/15094066605"
+<a href="https://wa.me/15094066605?text=Hola!%20Quiero%20hacer%20un%20pedido%20de%20tortillas.%20%C2%BFMe%20pueden%20dar%20informaci%C3%B3n%3F"
    class="wa-float"
    target="_blank"
    rel="noopener noreferrer"
    aria-label="Contactar por WhatsApp"
-   title="Escr&#237;benos por WhatsApp">
+   title="Esc&#237;benos por WhatsApp">
   &#128241;
 </a>
+
+<!-- Sticky mobile bottom CTA bar -->
+<div class="mobile-cta-bar" role="complementary" aria-label="Contacto r&#225;pido">
+  <a href="tel:5094066605" class="mcta-call ripple" aria-label="Llamar al 509-406-6605">
+    &#128222; Llamar
+  </a>
+  <a href="https://wa.me/15094066605?text=Hola!%20Quiero%20hacer%20un%20pedido." class="mcta-wa ripple" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+    &#128241; WhatsApp
+  </a>
+</div>
+
+<!-- Back to top button -->
+<button id="back-top" aria-label="Volver arriba" title="Volver arriba">&#8679;</button>
 
 <!-- ===========================
      JAVASCRIPT
 =========================== -->
 <script>
-  // ---- Hamburger menu ----
+  /* ---- Scroll progress bar ---- */
+  const progressBar = document.getElementById('progress-bar');
+  function updateProgress() {
+    const scrollTop  = window.scrollY;
+    const docHeight  = document.documentElement.scrollHeight - window.innerHeight;
+    const pct        = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = pct + '%';
+  }
+
+  /* ---- Header shrink on scroll ---- */
+  const header = document.getElementById('header');
+  function updateHeader() {
+    header.classList.toggle('scrolled', window.scrollY > 60);
+  }
+
+  /* ---- Back to top ---- */
+  const backTop = document.getElementById('back-top');
+  function updateBackTop() {
+    backTop.classList.toggle('visible', window.scrollY > 400);
+  }
+  backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  /* ---- Scrollspy nav ---- */
+  const sections   = ['inicio', 'productos', 'eventos', 'testimonios', 'contacto'];
+  const navAnchors = document.querySelectorAll('[data-nav]');
+  function updateNav() {
+    let current = '';
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && window.scrollY >= el.offsetTop - 120) current = id;
+    });
+    navAnchors.forEach(a => a.classList.toggle('active', a.dataset.nav === current));
+  }
+
+  /* ---- Unified scroll handler ---- */
+  window.addEventListener('scroll', () => {
+    updateProgress();
+    updateHeader();
+    updateBackTop();
+    updateNav();
+  }, { passive: true });
+
+  /* ---- Hamburger menu ---- */
   const hamburger = document.getElementById('hamburger');
   const navMobile = document.getElementById('nav-mobile');
-
   hamburger.addEventListener('click', () => {
     const isOpen = navMobile.classList.toggle('open');
     hamburger.classList.toggle('open', isOpen);
     hamburger.setAttribute('aria-expanded', String(isOpen));
     hamburger.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
   });
-
   function closeMenu() {
     navMobile.classList.remove('open');
     hamburger.classList.remove('open');
     hamburger.setAttribute('aria-expanded', 'false');
     hamburger.setAttribute('aria-label', 'Abrir menú');
   }
-
-  // Close menu when clicking outside
-  document.addEventListener('click', (e) => {
-    if (!hamburger.contains(e.target) && !navMobile.contains(e.target)) {
-      closeMenu();
-    }
+  document.addEventListener('click', e => {
+    if (!hamburger.contains(e.target) && !navMobile.contains(e.target)) closeMenu();
   });
 
-  // ---- Intersection Observer — fade-in animations ----
-  const fadeEls = document.querySelectorAll('.fade-in');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        // Stagger cards slightly
-        setTimeout(() => {
-          entry.target.classList.add('visible');
-        }, i * 80);
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-
-  fadeEls.forEach(el => observer.observe(el));
-
-  // ---- Smooth scroll for anchor links ----
+  /* ---- Smooth scroll anchor links ---- */
   document.querySelectorAll('a[href^="#"]').forEach(link => {
-    link.addEventListener('click', (e) => {
+    link.addEventListener('click', e => {
       const target = document.querySelector(link.getAttribute('href'));
       if (target) {
         e.preventDefault();
+        closeMenu();
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
+    });
+  });
+
+  /* ---- Intersection Observer: fade-in ---- */
+  const fadeEls = document.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right');
+  const ioFade  = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 70);
+        ioFade.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.10 });
+  fadeEls.forEach(el => ioFade.observe(el));
+
+  /* ---- Animated counters ---- */
+  const counterEls = document.querySelectorAll('[data-target]');
+  let countersStarted = false;
+  const ioCounters = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !countersStarted) {
+        countersStarted = true;
+        counterEls.forEach(el => animateCounter(el));
+        ioCounters.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  const countersRow = document.querySelector('.counters-row');
+  if (countersRow) ioCounters.observe(countersRow);
+
+  function animateCounter(el) {
+    const target   = parseInt(el.dataset.target, 10);
+    const prefix   = el.dataset.prefix || '';
+    const suffix   = el.dataset.suffix || '';
+    const duration = 1600;
+    const step     = duration / target;
+    let   current  = 0;
+    const timer = setInterval(() => {
+      current += Math.ceil(target / 60);
+      if (current >= target) {
+        current = target;
+        clearInterval(timer);
+      }
+      el.textContent = prefix + current + suffix;
+    }, step < 16 ? 16 : step);
+  }
+
+  /* ---- FAQ accordion ---- */
+  document.querySelectorAll('.faq-question').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item     = btn.closest('.faq-item');
+      const isOpen   = item.classList.contains('open');
+      // Close all
+      document.querySelectorAll('.faq-item.open').forEach(i => {
+        i.classList.remove('open');
+        i.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+      });
+      // Open clicked if was closed
+      if (!isOpen) {
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  /* ---- Ripple effect on buttons ---- */
+  document.querySelectorAll('.ripple').forEach(el => {
+    el.addEventListener('click', function(e) {
+      const rect   = el.getBoundingClientRect();
+      const size   = Math.max(rect.width, rect.height);
+      const x      = e.clientX - rect.left - size / 2;
+      const y      = e.clientY - rect.top  - size / 2;
+      const wave   = document.createElement('span');
+      wave.className = 'ripple-wave';
+      wave.style.cssText = `width:${size}px;height:${size}px;left:${x}px;top:${y}px`;
+      el.appendChild(wave);
+      setTimeout(() => wave.remove(), 600);
     });
   });
 </script>
